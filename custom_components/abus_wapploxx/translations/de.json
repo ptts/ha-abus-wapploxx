@@ -1,0 +1,68 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "reauth_successful": "Die Zugangsdaten wurden aktualisiert.",
+      "reconfigure_successful": "Die Einstellungen wurden aktualisiert."
+    },
+    "error": {
+      "admin_logged_in": "Am Gerät ist ein Administrator angemeldet. Melde ihn ab und versuche es erneut.",
+      "cannot_connect": "Das Gerät ist nicht erreichbar.",
+      "invalid_auth": "Benutzername oder Passwort ist falsch. Prüfe beides vor dem nächsten Versuch, das Gerät sperrt den Login nach mehreren Fehlversuchen.",
+      "login_blocked": "Das Gerät sperrt den Login nach zu vielen Fehlversuchen. Warte und versuche es später erneut.",
+      "user_logged_in": "Das Gerät nimmt diesen Benutzer gerade nicht an, vermutlich ist er schon angemeldet. Nutze einen eigenen Benutzer für Home Assistant oder warte zehn Minuten."
+    },
+    "step": {
+      "reauth_confirm": {
+        "data": {
+          "password": "Passwort",
+          "username": "Benutzername"
+        },
+        "description": "Das Gerät hat die Zugangsdaten abgelehnt.",
+        "title": "Erneut anmelden"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host",
+          "password": "Passwort",
+          "username": "Benutzername"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der wAppLoxx Control.",
+          "username": "Ein Benutzer am Gerät, den nur Home Assistant verwendet."
+        }
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "password": "Passwort",
+          "username": "Benutzername"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der wAppLoxx Control.",
+          "username": "Ein Benutzer am Gerät, den nur Home Assistant verwendet. Nicht den Administrator nehmen."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "alarm_system": {
+        "name": "Alarmanlage",
+        "state": {
+          "armed": "Scharf",
+          "changing": "Wechselt",
+          "disarmed": "Unscharf"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "blocked_by_alarm": {
+      "message": "Die Tür kann nicht entriegelt werden, solange die Alarmanlage scharf ist."
+    },
+    "command_failed": {
+      "message": "Der Befehl ist fehlgeschlagen: {error}. Prüfe die Tür, bevor du es erneut versuchst."
+    }
+  }
+}

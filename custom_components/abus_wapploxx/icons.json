@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "sensor": {
+      "alarm_system": {
+        "default": "mdi:shield-outline",
+        "state": {
+          "armed": "mdi:shield-lock"
+        }
+      }
+    }
+  }
+}

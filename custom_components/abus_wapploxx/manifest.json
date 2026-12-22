@@ -1,0 +1,23 @@
+{
+  "domain": "abus_wapploxx",
+  "name": "ABUS wAppLoxx Control",
+  "categories": [
+    "security_safety.locks_access"
+  ],
+  "codeowners": [
+    "@ptts"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "documentation": "https://github.com/ptts/ha-abus-wapploxx",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/ptts/ha-abus-wapploxx/issues",
+  "loggers": [
+    "custom_components.abus_wapploxx"
+  ],
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,56 @@
+[project]
+name = "ha-abus-wapploxx"
+version = "0.1.0"
+description = "Home Assistant integration for the ABUS wAppLoxx Control"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5",
+    "pytest-cov>=7",
+    "pytest-homeassistant==2026.12.3",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ANN401", # Any is fine where Home Assistant's own signatures use it
+    "CPY",    # the license file covers the repository
+    "TC",     # Home Assistant does not hide imports behind TYPE_CHECKING either
+    "COM812", # conflicts with the formatter
+    "D203",   # conflicts with D211
+    "D213",   # conflicts with D212
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components", "homeassistant", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG001", "D103", "PLR0913", "PLR0917", "PLR2004", "S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+files = ["custom_components", "tests"]
+
+[[tool.mypy.overrides]]
+module = "pytest_homeassistant.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,68 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "reauth_successful": "The credentials were updated.",
+      "reconfigure_successful": "The settings were updated."
+    },
+    "error": {
+      "admin_logged_in": "An administrator is logged in to the device. Log out there and try again.",
+      "cannot_connect": "The device cannot be reached.",
+      "invalid_auth": "The username or password is wrong. Check both before you try again, the device blocks logins after several failed attempts.",
+      "login_blocked": "The device blocks logins after too many failed attempts. Wait and try again later.",
+      "user_logged_in": "The device does not accept this user right now, most likely because the user is already logged in. Use a separate user for Home Assistant, or wait ten minutes."
+    },
+    "step": {
+      "reauth_confirm": {
+        "data": {
+          "password": "Password",
+          "username": "Username"
+        },
+        "description": "The device rejected the credentials.",
+        "title": "Log in again"
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "username": "Username"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the wAppLoxx Control.",
+          "username": "A device user that only Home Assistant uses."
+        }
+      },
+      "user": {
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "username": "Username"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the wAppLoxx Control.",
+          "username": "A device user that only Home Assistant uses. Do not use the administrator."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "alarm_system": {
+        "name": "Alarm system",
+        "state": {
+          "armed": "Armed",
+          "changing": "Changing",
+          "disarmed": "Disarmed"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "blocked_by_alarm": {
+      "message": "The door cannot be unlocked while the alarm system is armed."
+    },
+    "command_failed": {
+      "message": "The command failed: {error}. Check the door before you try again."
+    }
+  }
+}
