@@ -6,11 +6,11 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import ArmedState
 from .const import DOMAIN
 from .coordinator import WAppLoxxConfigEntry, WAppLoxxCoordinator
+from .entity import WAppLoxxEntity
 
 PARALLEL_UPDATES = 0
 
@@ -30,14 +30,13 @@ async def async_setup_entry(
     async_add_entities([WAppLoxxAlarmSensor(entry.runtime_data)])
 
 
-class WAppLoxxAlarmSensor(CoordinatorEntity[WAppLoxxCoordinator], SensorEntity):
+class WAppLoxxAlarmSensor(WAppLoxxEntity, SensorEntity):
     """Whether the alarm system is armed.
 
-    A sensor and not an alarm control panel, because that entity always offers to
-    disarm, and this integration only reads the state.
+    The alarm control panel always offers to disarm, so it is optional and this sensor
+    shows the state without it.
     """
 
-    _attr_has_entity_name = True
     _attr_translation_key = "alarm_system"
     _attr_device_class = SensorDeviceClass.ENUM
 

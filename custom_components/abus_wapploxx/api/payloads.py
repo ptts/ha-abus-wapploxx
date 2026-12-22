@@ -21,7 +21,7 @@ class LoginPayload(TypedDict):
 
 
 class CommandPayload(TypedDict):
-    """Answer of ``setRemoteAccess.cgi``."""
+    """Answer of ``setRemoteAccess.cgi`` and ``setPanel.cgi``."""
 
     Status: str
     """``SUCCESS`` or an error."""

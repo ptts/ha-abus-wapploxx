@@ -13,6 +13,14 @@ class ArmedState(StrEnum):
     UNKNOWN = "UNKNOWN"
 
 
+class ArmPermission(StrEnum):
+    """What the user may do with the alarm system."""
+
+    NONE = "OFF"
+    ARM_ONLY = "SET_ONLY"
+    ARM_AND_DISARM = "ON"
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Cylinder:
     """A door cylinder, or a repeater, which the device lists the same way."""
@@ -36,6 +44,9 @@ class Status:
     """Everything one poll returns."""
 
     armed: ArmedState
+    arm_permission: ArmPermission
+    ready_to_arm: bool
+    """Whether the user could arm now; always False without the permission."""
     cylinders: dict[str, Cylinder]
     """Paired cylinders by hardware ID."""
 

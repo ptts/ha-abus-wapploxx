@@ -46,6 +46,11 @@
     }
   },
   "entity": {
+    "alarm_control_panel": {
+      "alarm_system": {
+        "name": "Alarm system"
+      }
+    },
     "sensor": {
       "alarm_system": {
         "name": "Alarm system",
@@ -58,11 +63,49 @@
     }
   },
   "exceptions": {
-    "blocked_by_alarm": {
-      "message": "The door cannot be unlocked while the alarm system is armed."
+    "alarm_state_unclear": {
+      "message": "The alarm system is changing its state or the state is unknown. Wait and try again."
     },
     "command_failed": {
-      "message": "The command failed: {error}. Check the door before you try again."
+      "message": "The command failed: {error}. Check the actual state before you try again."
+    },
+    "door_blocked_by_alarm": {
+      "message": "The door cannot be unlocked while the alarm system is armed."
+    },
+    "no_arm_permission": {
+      "message": "The device user may not arm the alarm system. Turn on \"Arm/disarm\" for this user on the device."
+    },
+    "no_disarm_permission": {
+      "message": "The device user may not disarm the alarm system. Turn on \"Arm/disarm\" for this user on the device."
+    },
+    "no_door_access": {
+      "message": "The device user has no access to this door right now. Check the access group and its schedule on the device."
+    },
+    "not_ready_to_arm": {
+      "message": "The alarm system is not ready to arm. Check for open doors and windows."
+    }
+  },
+  "issues": {
+    "no_doors": {
+      "description": "The device user may not release any door, so there are no locks in Home Assistant.\n\nOn the device, add the user to an access group that contains the doors, and log out there. The locks then appear by themselves.\n\nIf you only want to use the alarm system, ignore this message.",
+      "title": "No doors available"
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "The device cannot be reached right now, so its permissions cannot be checked.",
+      "no_arm_permission": "The device user may not arm or disarm. Turn on \"Arm/disarm\" for this user on the device, log out there and try again."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "alarm_control": "Arm and disarm the alarm system"
+        },
+        "data_description": {
+          "alarm_control": "Adds an alarm control panel. Everyone who can use it in Home Assistant can then disarm the alarm system. The state is always shown, also without this option."
+        },
+        "title": "Optional features"
+      }
     }
   }
 }

@@ -65,4 +65,12 @@ valid JSON.
 `setRemoteAccess.cgi` with `LoxxId` and `Action` (`Start` or `Stop`) answers with
 `Status` and `ErrMsg`.
 
-`setPanel.cgi` arms and disarms. The integration does not use it.
+`setPanel.cgi` with `Action=Arm` or `Action=Disarm` answers the same way. Its effect is
+**unconfirmed** on a real device. The rules come from the web page:
+
+- `SetUnset` must be `ON`, or `SET_ONLY` for arming only.
+- Arming needs `ReadyForSet=ON`.
+- Nothing is possible while `Armed` is `BUSY` or `UNKNOWN`.
+
+A third action, `ForcedDisarm`, can cause a false alarm according to the web page. The
+integration does not use it.

@@ -120,6 +120,9 @@ async def test_diagnostics(
         "last_update_success": True,
         "last_error": "None",
         "armed": "OFF",
+        "arm_permission": "OFF",
+        "ready_to_arm": False,
+        "options": {},
         "cylinders": [
             {"id": "2", "enabled": True, "blocked_when_armed": True, "remaining": 0},
             {"id": "4", "enabled": True, "blocked_when_armed": False, "remaining": 0},

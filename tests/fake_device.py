@@ -60,6 +60,8 @@ class FakeDevice:
         self.login_error: str | None = None
         self.block_time = ""
         self.armed = "OFF"
+        self.permission = "OFF"
+        self.ready_to_arm = "ON"
         self.release_time = 5
         self.command_error: str | None = None
         self.overrides: dict[str, str] = {}
@@ -151,14 +153,16 @@ class FakeDevice:
                 return json.dumps(self.panel())
             case "setRemoteAccess.cgi":
                 return self._command(request.query["LoxxId"], request.query["Action"])
+            case "setPanel.cgi":
+                return self._command("panel", request.query["Action"])
         raise web.HTTPNotFound
 
     def panel(self) -> dict[str, Any]:
         """Return the panel status."""
         return {
             "Armed": self.armed,
-            "ReadyForSet": "OFF",
-            "SetUnset": "OFF",
+            "ReadyForSet": "OFF" if self.permission == "OFF" else self.ready_to_arm,
+            "SetUnset": self.permission,
             "Alarmed": "UNKNOWN",
             "ArmInput": "ON",
             "AvailableHotkey": [False, False],
@@ -186,5 +190,8 @@ class FakeDevice:
         self.commands.append((slot, action))
         if self.command_error is not None:
             return json.dumps({"Status": "FAIL", "ErrMsg": self.command_error})
-        self.remaining[slot] = self.release_time if action == "Start" else 0
+        if slot == "panel":
+            self.armed = {"Arm": "ON", "Disarm": "OFF"}[action]
+        else:
+            self.remaining[slot] = self.release_time if action == "Start" else 0
         return json.dumps({"Status": "SUCCESS", "ErrMsg": ""})

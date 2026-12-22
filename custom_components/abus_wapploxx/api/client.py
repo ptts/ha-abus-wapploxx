@@ -11,14 +11,15 @@ import aiohttp
 
 from .exceptions import (
     AuthenticationError,
+    CommandNotPossibleError,
     CommandRejectedError,
     CommunicationError,
-    DoorBlockedByAlarmError,
     LoginBlockedError,
     LoginUnavailableError,
+    Obstacle,
     ProtocolError,
 )
-from .models import Cylinder, Status
+from .models import ArmedState, ArmPermission, Cylinder, Status
 from .parser import parse_cylinder_list, parse_json, parse_status
 from .payloads import CommandPayload, CylinderListPayload, LoginPayload
 from .tls import create_ssl_context
@@ -72,15 +73,42 @@ class WAppLoxxClient:
             status = await self._get_status()
             cylinder = self._find(status, hardware_id)
             if status.is_blocked_by_alarm(cylinder):
-                msg = "Door is blocked while the alarm system is armed"
-                raise DoorBlockedByAlarmError(msg)
-            await self._set_remote_access(cylinder, "Start")
+                raise CommandNotPossibleError(Obstacle.DOOR_BLOCKED_BY_ALARM)
+            await self._command(
+                "setRemoteAccess.cgi", {"LoxxId": cylinder.id, "Action": "Start"}
+            )
 
     async def stop_release(self, hardware_id: str) -> None:
         """End the release of a door early."""
         async with self._lock:
             cylinder = self._find(await self._get_status(), hardware_id)
-            await self._set_remote_access(cylinder, "Stop")
+            await self._command(
+                "setRemoteAccess.cgi", {"LoxxId": cylinder.id, "Action": "Stop"}
+            )
+
+    async def arm(self) -> None:
+        """Arm the alarm system, or do nothing if it is armed."""
+        async with self._lock:
+            status = await self._get_status()
+            if status.arm_permission is ArmPermission.NONE:
+                raise CommandNotPossibleError(Obstacle.NO_ARM_PERMISSION)
+            if status.armed is ArmedState.ARMED:
+                return
+            self._require_state(status, ArmedState.DISARMED)
+            if not status.ready_to_arm:
+                raise CommandNotPossibleError(Obstacle.NOT_READY_TO_ARM)
+            await self._command("setPanel.cgi", {"Action": "Arm"})
+
+    async def disarm(self) -> None:
+        """Disarm the alarm system, or do nothing if it is disarmed."""
+        async with self._lock:
+            status = await self._get_status()
+            if status.arm_permission is not ArmPermission.ARM_AND_DISARM:
+                raise CommandNotPossibleError(Obstacle.NO_DISARM_PERMISSION)
+            if status.armed is ArmedState.DISARMED:
+                return
+            self._require_state(status, ArmedState.ARMED)
+            await self._command("setPanel.cgi", {"Action": "Disarm"})
 
     async def logout(self) -> None:
         """Free the only session of this user, as far as possible."""
@@ -94,9 +122,14 @@ class WAppLoxxClient:
     def _find(status: Status, hardware_id: str) -> Cylinder:
         cylinder = status.cylinders.get(hardware_id)
         if cylinder is None or not cylinder.accessible:
-            msg = "The user has no access to this door"
-            raise CommandRejectedError(msg)
+            raise CommandNotPossibleError(Obstacle.NO_DOOR_ACCESS)
         return cylinder
+
+    @staticmethod
+    def _require_state(status: Status, state: ArmedState) -> None:
+        """Never switch from an unclear state: the output may toggle the alarm."""
+        if status.armed is not state:
+            raise CommandNotPossibleError(Obstacle.ALARM_STATE_UNCLEAR)
 
     async def _get_status(self) -> Status:
         # In this order: a login while reading the panel drops the cached list.
@@ -115,10 +148,8 @@ class WAppLoxxClient:
             self._cylinder_list = None
             raise
 
-    async def _set_remote_access(self, cylinder: Cylinder, action: str) -> None:
-        text = await self._request(
-            "setRemoteAccess.cgi", {"LoxxId": cylinder.id, "Action": action}
-        )
+    async def _command(self, endpoint: str, params: dict[str, str]) -> None:
+        text = await self._request(endpoint, params)
         answer = cast("CommandPayload", parse_json(text))
         if answer.get("Status") != "SUCCESS":
             msg = f"Device rejected the command: {answer.get('ErrMsg')}"

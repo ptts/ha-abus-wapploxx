@@ -10,11 +10,12 @@ import pytest
 from custom_components.abus_wapploxx.api import (
     ArmedState,
     AuthenticationError,
+    CommandNotPossibleError,
     CommandRejectedError,
     CommunicationError,
-    DoorBlockedByAlarmError,
     LoginBlockedError,
     LoginUnavailableError,
+    Obstacle,
     ProtocolError,
     WAppLoxxClient,
     WAppLoxxError,
@@ -144,8 +145,9 @@ async def test_release_while_armed(
     await client.get_status()
     device.armed = armed  # After the last poll.
 
-    with pytest.raises(DoorBlockedByAlarmError):
+    with pytest.raises(CommandNotPossibleError) as error:
         await client.release(FRONT)
+    assert error.value.obstacle is Obstacle.DOOR_BLOCKED_BY_ALARM
     await client.release(GARAGE)  # Does not belong to the alarm system.
 
     assert device.commands == [("4", "Start")]
@@ -155,10 +157,48 @@ async def test_command_without_access(
     client: WAppLoxxClient, device: FakeDevice
 ) -> None:
     device.remaining = {"4": 0}
-    with pytest.raises(CommandRejectedError):
-        await client.release(FRONT)
-    with pytest.raises(CommandRejectedError):
-        await client.release("unknown")
+    for door in (FRONT, "unknown"):
+        with pytest.raises(CommandNotPossibleError) as error:
+            await client.release(door)
+        assert error.value.obstacle is Obstacle.NO_DOOR_ACCESS
+    assert device.commands == []
+
+
+async def test_arm_and_disarm(client: WAppLoxxClient, device: FakeDevice) -> None:
+    device.permission = "ON"
+    for _ in range(2):  # The second time must not toggle anything.
+        await client.arm()
+    for _ in range(2):
+        await client.disarm()
+    assert device.commands == [("panel", "Arm"), ("panel", "Disarm")]
+
+
+@pytest.mark.parametrize(
+    ("permission", "armed", "ready", "arm", "obstacle"),
+    [
+        ("OFF", "OFF", "ON", True, Obstacle.NO_ARM_PERMISSION),
+        ("OFF", "ON", "ON", False, Obstacle.NO_DISARM_PERMISSION),
+        ("SET_ONLY", "ON", "ON", False, Obstacle.NO_DISARM_PERMISSION),
+        ("ON", "OFF", "OFF", True, Obstacle.NOT_READY_TO_ARM),
+        ("ON", "BUSY", "ON", True, Obstacle.ALARM_STATE_UNCLEAR),
+        ("ON", "UNKNOWN", "ON", False, Obstacle.ALARM_STATE_UNCLEAR),
+    ],
+)
+async def test_arm_not_possible(
+    client: WAppLoxxClient,
+    device: FakeDevice,
+    permission: str,
+    armed: str,
+    ready: str,
+    arm: bool,  # noqa: FBT001
+    obstacle: Obstacle,
+) -> None:
+    device.permission = permission
+    device.armed = armed
+    device.ready_to_arm = ready
+    with pytest.raises(CommandNotPossibleError) as error:
+        await (client.arm() if arm else client.disarm())
+    assert error.value.obstacle is obstacle
     assert device.commands == []
 
 
@@ -248,7 +288,7 @@ async def test_errors_do_not_contain_credentials(
 
 PANEL = "getPanelStatus.cgi"
 PAGE = "user_smartloxx.cgi"
-HEAD = '{"Armed": "OFF", '
+HEAD = '{"Armed": "OFF", "SetUnset": "OFF", "ReadyForSet": "OFF", '
 
 
 @pytest.mark.parametrize(
@@ -258,7 +298,7 @@ HEAD = '{"Armed": "OFF", '
         (PANEL, "[]"),
         (PANEL, "{}"),
         (PANEL, HEAD + '"AvailableLoxx": ["2", "4"], "RemoteAccessTime": [0]}'),
-        (PANEL, '{"Armed": "?", "AvailableLoxx": [], "RemoteAccessTime": []}'),
+        (PANEL, HEAD + '"Armed": "?", "AvailableLoxx": [], "RemoteAccessTime": []}'),
         (PAGE, "<html></html>"),
         (PAGE, "var gSmartloxxList={"),
         (PAGE, "var gSmartloxxList=[];"),

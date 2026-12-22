@@ -3,6 +3,8 @@
 Messages never contain URLs: the login URL carries the credentials.
 """
 
+from enum import StrEnum
+
 
 class WAppLoxxError(Exception):
     """Base class for all client errors."""
@@ -42,5 +44,21 @@ class CommandRejectedError(WAppLoxxError):
     """The device answered a command with an error."""
 
 
-class DoorBlockedByAlarmError(WAppLoxxError):
-    """The door must not be released while the alarm system is armed."""
+class Obstacle(StrEnum):
+    """Reasons not to send a command to the device."""
+
+    NO_DOOR_ACCESS = "no_door_access"
+    DOOR_BLOCKED_BY_ALARM = "door_blocked_by_alarm"
+    NO_ARM_PERMISSION = "no_arm_permission"
+    NO_DISARM_PERMISSION = "no_disarm_permission"
+    NOT_READY_TO_ARM = "not_ready_to_arm"
+    ALARM_STATE_UNCLEAR = "alarm_state_unclear"
+
+
+class CommandNotPossibleError(WAppLoxxError):
+    """The client did not send a command, because the device would not allow it."""
+
+    def __init__(self, obstacle: Obstacle) -> None:
+        """Store the reason."""
+        super().__init__(f"Command not possible: {obstacle}")
+        self.obstacle = obstacle

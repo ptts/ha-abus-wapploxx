@@ -4,7 +4,7 @@ import json
 from typing import Any, cast
 
 from .exceptions import ProtocolError
-from .models import ArmedState, Cylinder, Status
+from .models import ArmedState, ArmPermission, Cylinder, Status
 from .payloads import CylinderListPayload, PanelStatusPayload
 
 _CYLINDER_LIST_MARKER = "var gSmartloxxList="
@@ -59,14 +59,17 @@ def parse_status(cylinder_list: CylinderListPayload, panel_json: str) -> Status:
             for item in cylinder_list["List"]
             if item["HwId"]
         ]
-        armed = ArmedState(panel["Armed"])
+        status = Status(
+            armed=ArmedState(panel["Armed"]),
+            arm_permission=ArmPermission(panel["SetUnset"]),
+            ready_to_arm=panel["ReadyForSet"] == "ON",
+            cylinders={cylinder.hardware_id: cylinder for cylinder in cylinders},
+        )
     except (KeyError, TypeError, ValueError) as err:
         msg = f"Unexpected status: {type(err).__name__}"
         raise ProtocolError(msg) from err
 
-    if len({c.id for c in cylinders}) != len(cylinders) or len(
-        {c.hardware_id for c in cylinders}
-    ) != len(cylinders):
+    if not (len({c.id for c in cylinders}) == len(status.cylinders) == len(cylinders)):
         msg = "Cylinder IDs are not unique"
         raise ProtocolError(msg)
-    return Status(armed=armed, cylinders={c.hardware_id: c for c in cylinders})
+    return status

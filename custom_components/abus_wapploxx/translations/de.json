@@ -46,6 +46,11 @@
     }
   },
   "entity": {
+    "alarm_control_panel": {
+      "alarm_system": {
+        "name": "Alarmanlage"
+      }
+    },
     "sensor": {
       "alarm_system": {
         "name": "Alarmanlage",
@@ -58,11 +63,49 @@
     }
   },
   "exceptions": {
-    "blocked_by_alarm": {
-      "message": "Die Tür kann nicht entriegelt werden, solange die Alarmanlage scharf ist."
+    "alarm_state_unclear": {
+      "message": "Die Alarmanlage wechselt gerade den Zustand oder er ist unbekannt. Warte und versuche es erneut."
     },
     "command_failed": {
-      "message": "Der Befehl ist fehlgeschlagen: {error}. Prüfe die Tür, bevor du es erneut versuchst."
+      "message": "Der Befehl ist fehlgeschlagen: {error}. Prüfe den tatsächlichen Zustand, bevor du es erneut versuchst."
+    },
+    "door_blocked_by_alarm": {
+      "message": "Die Tür kann nicht entriegelt werden, solange die Alarmanlage scharf ist."
+    },
+    "no_arm_permission": {
+      "message": "Der Benutzer am Gerät darf nicht scharf schalten. Aktiviere bei ihm am Gerät „Scharf- / Unscharfschalten“."
+    },
+    "no_disarm_permission": {
+      "message": "Der Benutzer am Gerät darf nicht unscharf schalten. Aktiviere bei ihm am Gerät „Scharf- / Unscharfschalten“."
+    },
+    "no_door_access": {
+      "message": "Der Benutzer am Gerät hat gerade keinen Zugang zu dieser Tür. Prüfe am Gerät die Zutrittsgruppe und ihren Zeitplan."
+    },
+    "not_ready_to_arm": {
+      "message": "Die Alarmanlage ist nicht bereit zum Scharfschalten. Prüfe, ob Türen oder Fenster offen sind."
+    }
+  },
+  "issues": {
+    "no_doors": {
+      "description": "Der Benutzer am Gerät darf keine Tür freigeben, daher gibt es keine Schlösser in Home Assistant.\n\nNimm ihn am Gerät in eine Zutrittsgruppe mit den Türen auf und melde dich dort ab. Die Schlösser erscheinen dann von selbst.\n\nWenn du nur die Alarmanlage nutzen willst, ignoriere diese Meldung.",
+      "title": "Keine Türen verfügbar"
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "Das Gerät ist gerade nicht erreichbar, daher lassen sich die Rechte nicht prüfen.",
+      "no_arm_permission": "Der Benutzer am Gerät darf nicht scharf oder unscharf schalten. Aktiviere bei ihm am Gerät „Scharf- / Unscharfschalten“, melde dich dort ab und versuche es erneut."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "alarm_control": "Alarmanlage scharf und unscharf schalten"
+        },
+        "data_description": {
+          "alarm_control": "Fügt ein Bedienfeld für die Alarmanlage hinzu. Jeder, der es in Home Assistant bedienen kann, kann die Alarmanlage dann unscharf schalten. Der Zustand wird immer angezeigt, auch ohne diese Option."
+        },
+        "title": "Optionale Funktionen"
+      }
     }
   }
 }

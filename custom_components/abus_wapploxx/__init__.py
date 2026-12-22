@@ -7,7 +7,7 @@ from homeassistant.helpers import device_registry as dr
 from .const import DEFAULT_NAME, DOMAIN
 from .coordinator import WAppLoxxConfigEntry, WAppLoxxCoordinator, create_client
 
-PLATFORMS = [Platform.LOCK, Platform.SENSOR]
+PLATFORMS = [Platform.ALARM_CONTROL_PANEL, Platform.LOCK, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WAppLoxxConfigEntry) -> bool:

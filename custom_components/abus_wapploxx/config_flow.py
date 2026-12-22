@@ -9,22 +9,26 @@ from homeassistant.config_entries import (
     ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
 from .api import (
+    ArmPermission,
     AuthenticationError,
     LoginBlockedError,
     LoginUnavailableError,
     WAppLoxxError,
 )
-from .const import DEFAULT_NAME, DOMAIN, LOGGER
-from .coordinator import create_client
+from .const import CONF_ALARM_CONTROL, DEFAULT_NAME, DOMAIN, LOGGER
+from .coordinator import WAppLoxxConfigEntry, create_client
 
 _CREDENTIALS_SCHEMA = probatio.Schema(
     {
@@ -45,11 +49,24 @@ _USER_SCHEMA = probatio.Schema(
     }
 )
 
+_OPTIONS_SCHEMA = probatio.Schema(
+    {probatio.Required(CONF_ALARM_CONTROL, default=False): BooleanSelector()}
+)
+
 
 class WAppLoxxConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ask for the address and the user of the device."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    @override
+    def async_get_options_flow(
+        config_entry: WAppLoxxConfigEntry,
+    ) -> WAppLoxxOptionsFlow:
+        """Return the flow for the optional features."""
+        return WAppLoxxOptionsFlow()
 
     @override
     async def async_step_user(
@@ -140,3 +157,30 @@ class WAppLoxxConfigFlow(ConfigFlow, domain=DOMAIN):
         finally:
             await client.logout()
         return {}
+
+
+class WAppLoxxOptionsFlow(OptionsFlowWithReload):
+    """Turn optional features on or off."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Check that the device allows what the user turns on."""
+        entry: WAppLoxxConfigEntry = self.config_entry
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not user_input[CONF_ALARM_CONTROL]:
+                return self.async_create_entry(data=user_input)
+            if entry.state is not ConfigEntryState.LOADED:
+                errors["base"] = "cannot_connect"
+            elif entry.runtime_data.data.arm_permission is ArmPermission.NONE:
+                errors["base"] = "no_arm_permission"
+            else:
+                return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                _OPTIONS_SCHEMA, user_input or entry.options
+            ),
+            errors=errors,
+        )

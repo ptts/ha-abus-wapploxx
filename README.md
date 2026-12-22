@@ -1,7 +1,7 @@
 # ABUS wAppLoxx Control for Home Assistant
 
-Unlock your ABUS wAppLoxx doors from Home Assistant and see whether the alarm system
-is armed. The integration talks to the device in your own network, without a cloud.
+Unlock your ABUS wAppLoxx doors from Home Assistant, see whether the alarm system is
+armed and, if you want, arm and disarm it. The integration talks to the device in your own network, without a cloud.
 
 > Unofficial project, not made or supported by ABUS.
 
@@ -11,9 +11,10 @@ is armed. The integration talks to the device in your own network, without a clo
 |---|---|
 | One **lock** per door | Unlock the door, or end the release early |
 | One **alarm system** sensor | `armed`, `disarmed` or `changing` |
+| One **alarm control panel**, optional | Arm and disarm the alarm system |
 
-The state updates every two seconds. The integration cannot arm or disarm the alarm
-system.
+The state updates every two seconds. Every part works without the others: you can use
+only the doors, or only the alarm system.
 
 ### What "locked" means
 
@@ -39,7 +40,8 @@ Assistant:
 - **Web access:** on, with a long password.
 - **Access groups:** a group with the doors Home Assistant may unlock. Without a group,
   no locks appear.
-- **Arm/disarm** and **log access:** leave off. They are not needed.
+- **Arm/disarm:** only if you want to do that from Home Assistant.
+- **Log access:** leave off. It is not needed.
 
 Then log out. The device refuses all other users while an administrator is logged in.
 
@@ -62,6 +64,12 @@ Or open **Settings > Devices & services > Add integration**, search for
 **ABUS wAppLoxx Control** and enter the address, username and password. Give the device
 a fixed IP address in your router.
 
+### 4. Optional: arm and disarm
+
+This is off at first. Open the options of the integration under **Settings > Devices &
+services** and turn on **Arm and disarm the alarm system**. Home Assistant checks that
+the device user has the permission and tells you if not.
+
 ## Security
 
 - The connection is always encrypted. The certificate of the device is generic and
@@ -70,16 +78,19 @@ a fixed IP address in your router.
 - A door that belongs to the alarm system cannot be unlocked while that system is
   armed. The integration checks this right before every command.
 - A command is never repeated when its result is unclear.
+- Arming and disarming is off by default. The integration reads the state before it
+  sends the command, and never uses the "forced disarm" of the device.
 - A wrong password is tried once. Then Home Assistant asks you for a new one.
-- Everyone who can use the lock in Home Assistant can unlock the door. Think twice
-  before you expose it to voice assistants or automations.
+- Everyone who can use the lock or the alarm control panel in Home Assistant can unlock
+  the door or disarm the alarm system. Think twice before you expose them to voice
+  assistants or automations.
 - Diagnostics contain no names, addresses or credentials.
 
 ## Troubleshooting
 
 | Problem | Reason and solution |
 |---|---|
-| No locks | The device user has no access group, or the group has no doors. |
+| No locks | The device user has no access group, or the group has no doors. Home Assistant also shows this under **Repairs**. |
 | Everything is unavailable | An administrator may be logged in to the device. It recovers within seconds after they log out. |
 | "The user is already logged in" | The device allows one session per user. Use a separate user for Home Assistant. After a crash, the old session ends within ten minutes. |
 | Login is blocked | Too many wrong passwords. The device names a waiting time, and the integration respects it. |
